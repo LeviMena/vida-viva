@@ -4,7 +4,11 @@ Plataforma que conecta pacientes a psicólogos. HTML + CSS + JavaScript puro (ES
 
 > **Protótipo: auth e anotações em localStorage NÃO são seguras. Para produção, use backend com autenticação real, criptografia das anotações e conformidade com a LGPD e o sigilo profissional do CFP.**
 
-## Como rodar
+## Ver online
+
+**https://levimena.github.io/vida-viva/** (GitHub Pages). Os dados ficam no navegador de quem acessa: cada pessoa começa com as contas de teste abaixo.
+
+## Como rodar localmente
 
 ```bash
 npx serve .
