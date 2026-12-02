@@ -28,20 +28,28 @@ export const hashSenha = (email, senha) => sha256(`${email.trim().toLowerCase()}
 
 const PSICOLOGOS_SEED = [
   { id: 'p1', nome: 'Dra. Ana Beatriz Souza', especialidade: 'Ansiedade', hue: 170,
+    abordagem: 'TCC e Mindfulness', temas: ["Ansiedade", "Crises de pânico", "Insônia"],
     bio: 'Ajudo pessoas a entenderem e acolherem a ansiedade, com técnicas práticas de regulação emocional e respiração.' },
   { id: 'p2', nome: 'Dr. Carlos Mendes', especialidade: 'Depressão', hue: 260,
+    abordagem: 'Terapia Cognitivo-Comportamental', temas: ["Depressão", "Autoestima", "Rotina"],
     bio: 'Atendimento humanizado para quem atravessa a depressão, com foco em reconstruir rotina, vínculos e sentido.' },
   { id: 'p3', nome: 'Dra. Juliana Rocha', especialidade: 'Terapia de casal', hue: 320,
+    abordagem: 'Terapia Sistêmica', temas: ["Relacionamentos", "Comunicação", "Conflitos"],
     bio: 'Espaço seguro para casais melhorarem a comunicação, resolverem conflitos e fortalecerem a parceria.' },
   { id: 'p4', nome: 'Dr. Rafael Lima', especialidade: 'TCC (Terapia Cognitivo-Comportamental)', hue: 200,
+    abordagem: 'TCC', temas: ["Hábitos", "Ansiedade", "Procrastinação"],
     bio: 'Trabalho com TCC para identificar padrões de pensamento e construir hábitos mais saudáveis, passo a passo.' },
   { id: 'p5', nome: 'Dra. Mariana Alves', especialidade: 'Psicologia infantil', hue: 40,
+    abordagem: 'Ludoterapia', temas: ["Crianças", "Orientação de pais", "Escola"],
     bio: 'Atendo crianças e orientação de pais, usando o brincar como ponte para expressar sentimentos.' },
   { id: 'p6', nome: 'Dr. Eduardo Martins', especialidade: 'Luto', hue: 230,
+    abordagem: 'Humanista', temas: ["Luto", "Perdas", "Mudanças de vida"],
     bio: 'Acompanho processos de luto e perdas com escuta cuidadosa, respeitando o tempo de cada pessoa.' },
   { id: 'p7', nome: 'Dra. Fernanda Costa', especialidade: 'Transtornos alimentares', hue: 290,
+    abordagem: 'Abordagem integrativa', temas: ["Alimentação", "Imagem corporal", "Autoestima"],
     bio: 'Cuidado integral da relação com a comida e com o corpo, em diálogo com nutricionistas e médicos.' },
   { id: 'p8', nome: 'Dr. Thiago Nunes', especialidade: 'Estresse e burnout', hue: 150,
+    abordagem: 'TCC', temas: ["Burnout", "Estresse", "Carreira"],
     bio: 'Apoio a profissionais sobrecarregados a recuperar energia, limites saudáveis e equilíbrio entre vida e trabalho.' },
 ];
 
@@ -56,11 +64,14 @@ function seedSaude() {
     const todos = [0, 1, 2, 3, 4, 5, 6];
     write(K.remedios, [...read(K.remedios),
       { id: uid('r'), idPaciente: 'u-paciente-teste', nome: 'Sertralina', dosagem: '50 mg (1 comprimido)',
-        finalidade: 'Antidepressivo, para ansiedade e humor', horarios: ['08:00'], dias: todos },
+        finalidade: 'Antidepressivo, para ansiedade e humor', horarios: ['08:00'], dias: todos,
+        prescritoPor: 'Dr. Paulo Ribeiro (psiquiatra)', cadastradoPor: 'p1' },
       { id: uid('r'), idPaciente: 'u-paciente-teste', nome: 'Melatonina', dosagem: '3 mg',
-        finalidade: 'Ajuda a regular o sono', horarios: ['22:00'], dias: todos },
+        finalidade: 'Ajuda a regular o sono', horarios: ['22:00'], dias: todos,
+        prescritoPor: 'Dr. Paulo Ribeiro (psiquiatra)', cadastradoPor: 'p1' },
       { id: uid('r'), idPaciente: 'u-paciente-teste', nome: 'Vitamina D', dosagem: '2.000 UI (1 cápsula)',
-        finalidade: 'Suplementação de vitamina D', horarios: ['12:00'], dias: [1, 3, 5] },
+        finalidade: 'Suplementação de vitamina D', horarios: ['12:00'], dias: [1, 3, 5],
+        prescritoPor: 'Dr. Paulo Ribeiro (psiquiatra)', cadastradoPor: 'p1' },
     ]);
     const d = new Date();
     d.setDate(d.getDate() + 3);
@@ -108,7 +119,9 @@ export function usuarioAtual() {
 }
 
 // ---------- Psicólogos (perfis públicos) ----------
-export const getPsicologos = () => read(K.psis);
+const EXTRAS = Object.fromEntries(PSICOLOGOS_SEED.map(p => [p.id, p]));
+export const getPsicologos = () => read(K.psis).map(p => ({ abordagem: '', temas: [], ...p,
+  ...(EXTRAS[p.id] ? { abordagem: EXTRAS[p.id].abordagem, temas: EXTRAS[p.id].temas } : {}) }));
 export const getPsicologo = id => getPsicologos().find(p => p.id === id) || null;
 
 export function addPsicologo({ nome, especialidade, bio }) {
@@ -207,27 +220,43 @@ export function excluirNota(id) {
   write(K.notas, ns.filter(n => n.id !== id));
 }
 
-// ---------- Paciente: remédios (só o próprio paciente vê e altera) ----------
+// ---------- Medicação ----------
+// Quem cadastra, altera e exclui a medicação é o psicólogo atual do paciente, registrando a prescrição médica.
+// O paciente só consulta a lista (somente leitura): não pode mudar remédios, doses nem horários.
 function pacienteLogado() {
   const me = usuarioAtual();
   if (!me || me.tipo !== 'paciente') throw new Error('Acesso negado.');
   return me;
 }
 const HORA_RE = /^([01]\d|2[0-3]):[0-5]\d$/;
+const ordenarRemedios = rs => rs.sort((a, b) => a.horarios[0].localeCompare(b.horarios[0]) || a.nome.localeCompare(b.nome));
 
+// Paciente: só leitura.
 export function listarRemedios() {
   const me = pacienteLogado();
-  return read(K.remedios)
-    .filter(r => r.idPaciente === me.id)
-    .sort((a, b) => a.horarios[0].localeCompare(b.horarios[0]) || a.nome.localeCompare(b.nome));
+  return ordenarRemedios(read(K.remedios).filter(r => r.idPaciente === me.id));
 }
 
-export function criarRemedio({ nome, dosagem, finalidade, horarios, dias }) {
-  const me = pacienteLogado();
+// Psicólogo: só para pacientes atuais dele.
+function exigirPacienteAtual(idPaciente) {
+  const me = psicologoLogado();
+  if (!meusPacientes().some(p => p.id === idPaciente && p.atual)) {
+    throw new Error('Só o psicólogo atual do paciente pode ver e alterar a medicação.');
+  }
+  return me;
+}
+
+export function listarRemediosDoPaciente(idPaciente) {
+  exigirPacienteAtual(idPaciente);
+  return ordenarRemedios(read(K.remedios).filter(r => r.idPaciente === idPaciente));
+}
+
+function validarRemedio({ nome, dosagem, finalidade, horarios, dias, prescritoPor }) {
   nome = (nome || '').trim();
   dosagem = (dosagem || '').trim();
   finalidade = (finalidade || '').trim();
-  const hs = [...new Set((horarios || []).map(h => h.trim()).filter(Boolean))].sort();
+  prescritoPor = (prescritoPor || '').trim();
+  const hs = [...new Set((horarios || []).map(h => String(h).trim()).filter(Boolean))].sort();
   const ds = [...new Set((dias || []).map(Number))].filter(d => d >= 0 && d <= 6).sort();
   const erros = [];
   if (!nome) erros.push('Informe o nome do remédio.');
@@ -236,16 +265,36 @@ export function criarRemedio({ nome, dosagem, finalidade, horarios, dias }) {
   if (!hs.length || hs.some(h => !HORA_RE.test(h))) erros.push('Informe os horários no formato HH:MM, separados por vírgula (ex.: 08:00, 20:00).');
   if (!ds.length) erros.push('Marque ao menos um dia da semana.');
   if (erros.length) throw Object.assign(new Error(erros.join(' ')), { erros });
-  const r = { id: uid('r'), idPaciente: me.id, nome, dosagem, finalidade, horarios: hs, dias: ds };
+  return { nome, dosagem, finalidade, horarios: hs, dias: ds, prescritoPor };
+}
+
+export function criarRemedio(idPaciente, dados) {
+  const me = exigirPacienteAtual(idPaciente);
+  const r = { id: uid('r'), idPaciente, ...validarRemedio(dados),
+    cadastradoPor: me.perfilId, atualizadoEm: new Date().toISOString() };
   write(K.remedios, [...read(K.remedios), r]);
   return r;
 }
 
-export function excluirRemedio(id) {
-  const me = pacienteLogado();
-  const rs = read(K.remedios);
+function remedioEditavel(rs, id) {
   const r = rs.find(x => x.id === id);
-  if (!r || r.idPaciente !== me.id) throw new Error('Acesso negado.');
+  if (!r) throw new Error('Remédio não encontrado.');
+  exigirPacienteAtual(r.idPaciente);
+  return r;
+}
+
+export function editarRemedio(id, dados) {
+  const rs = read(K.remedios);
+  const r = remedioEditavel(rs, id);
+  const me = usuarioAtual();
+  Object.assign(r, validarRemedio(dados), { cadastradoPor: me.perfilId, atualizadoEm: new Date().toISOString() });
+  write(K.remedios, rs);
+  return r;
+}
+
+export function excluirRemedio(id) {
+  const rs = read(K.remedios);
+  remedioEditavel(rs, id);
   write(K.remedios, rs.filter(x => x.id !== id));
 }
 

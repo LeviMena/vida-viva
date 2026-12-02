@@ -25,7 +25,7 @@ function render() {
   if (typeof limpar === 'function') limpar();
   limpar = null;
 
-  V.header(document.getElementById('topo'));
+  V.header(document.getElementById('topo'), path);
   const me = usuarioAtual();
   const rota = rotas.find(([re]) => re.test(path));
   if (!rota) {
@@ -43,8 +43,14 @@ function render() {
     }
   }
   main.focus({ preventScroll: true });
-  window.scrollTo(0, 0);
+  if (!q.secao) window.scrollTo(0, 0);
 }
+
+// Link "Pular para o conteúdo": foca o conteúdo sem mudar a rota.
+document.querySelector('[data-pular]').addEventListener('click', e => {
+  e.preventDefault();
+  document.getElementById('conteudo').focus();
+});
 
 // Visitante clicando em psicólogo: abre o modal de login e guarda o destino.
 document.addEventListener('click', e => {

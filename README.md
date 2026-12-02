@@ -29,8 +29,8 @@ O paciente de teste também já vem com 3 remédios de exemplo e uma consulta ma
 
 ## Remédios e próxima consulta
 
-- **Minha conta (paciente)**: calendário da semana (segunda a domingo, com o dia de hoje destacado) mostrando os horários de cada remédio e a consulta; tabela com horários, nome, dosagem, para que serve e dias; formulário para adicionar ou excluir remédios.
-- **Painel (psicólogo)**: campo para agendar, reagendar ou cancelar a próxima consulta do paciente selecionado. O paciente vê a consulta em Minha conta, na Home e no calendário.
+- **Painel (psicólogo)**: cada paciente tem três abas: **Consulta** (agendar, reagendar ou cancelar a próxima consulta), **Medicação** (adicionar, editar e excluir remédios: nome, dosagem, para que serve, prescrito por, horários e dias) e **Anotações**.
+- **Minha conta (paciente)**: calendário da semana (segunda a domingo, com o dia de hoje destacado) com os horários de cada remédio e a consulta, e tabela com horários, nome, dosagem, para que serve, dias e quem prescreveu. É **somente leitura**: o paciente não adiciona, não exclui e não altera remédios nem doses.
 
 ## Videochamada: Google Meet ou Jitsi
 
@@ -46,7 +46,7 @@ O paciente de teste também já vem com 3 remédios de exemplo e uma consulta ma
 
 ## Estrutura
 
-`index.html`, `css/style.css`, `js/app.js` (roteador por hash), `js/auth.js` (login/cadastro/hash SHA-256), `js/store.js` (dados + regras de acesso), `js/views.js` (telas).
+`index.html`, `css/style.css`, `js/app.js` (roteador por hash), `js/auth.js` (login/cadastro/hash SHA-256), `js/store.js` (dados + regras de acesso), `js/views.js` (telas), `js/icones.js` (ícones SVG em linha). Fontes: Fraunces (títulos) e Inter (texto), via Google Fonts.
 
 ## Decisões em pontos ambíguos
 
@@ -58,9 +58,8 @@ O paciente de teste também já vem com 3 remédios de exemplo e uma consulta ma
 - Cada perfil da lista só pode ser assumido por uma conta de psicólogo.
 - O paciente pode iniciar videochamada com qualquer psicólogo pelo perfil; a sala só abre para o paciente e o psicólogo dela.
 - Contas de psicólogo não escolhem psicólogos.
-- Quem cadastra os remédios é o próprio paciente (psicólogo não prescreve); só ele vê a lista.
+- Quem cadastra, edita e exclui os remédios é o **psicólogo atual** do paciente. Psicólogos não prescrevem: o psicólogo registra a prescrição feita pelo médico (campo "Prescrito por"). O paciente só vê a lista; ex-psicólogos perdem o acesso. A regra é aplicada em `store.js` (`criarRemedio`, `editarRemedio`, `excluirRemedio`) e não só na interface.
 - Quem agenda a próxima consulta é o psicólogo, uma por paciente; o paciente só a vê enquanto for futura e com o psicólogo atual.
-- Os remédios não têm edição: para alterar, exclua e cadastre de novo.
 - O link do Meet é colado à mão pelo psicólogo; gerar o link automaticamente exigiria a API do Google (OAuth + projeto no Google Cloud), inviável sem backend.
 - Só são aceitos links no formato `https://meet.google.com/abc-defg-hij`, para evitar que outro endereço seja aberto no lugar da chamada.
 
