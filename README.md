@@ -50,6 +50,7 @@ O paciente de teste também já vem com 3 remédios de exemplo e uma consulta ma
 
 ## Decisões em pontos ambíguos
 
+- O CSS e os módulos JS são carregados com `?v=AAAAMMDD` (em `index.html` e nos `import`), para o navegador não misturar arquivos novos com antigos em cache. A cada publicação, troque o número em todos os lugares (`grep -rn "?v=" index.html js`), sempre o mesmo valor, senão um módulo pode ser carregado duas vezes.
 - Abrir o `index.html` direto (file://) não funciona no Chrome, que bloqueia ES modules nesse modo; use um servidor local.
 - O hash da senha é SHA-256 de `email:senha` (o e-mail serve de sal simples).
 - Após o cadastro a pessoa já fica logada e volta para a ação que tentou fazer (ou para Minha conta/Painel).

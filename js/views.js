@@ -1,6 +1,6 @@
-import * as S from './store.js';
-import * as A from './auth.js';
-import { ic } from './icones.js';
+import * as S from './store.js?v=20261203';
+import * as A from './auth.js?v=20261203';
+import { ic } from './icones.js?v=20261203';
 
 // ---------- Utilitários ----------
 export const esc = s => String(s ?? '').replace(/[&<>"']/g, c =>

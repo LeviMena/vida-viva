@@ -1,4 +1,4 @@
-import * as S from './store.js';
+import * as S from './store.js?v=20261203';
 
 export class ErroValidacao extends Error {
   constructor(erros) {

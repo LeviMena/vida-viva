@@ -1,7 +1,7 @@
 // Roteador por hash.
-import { seed } from './store.js';
-import { usuarioAtual } from './auth.js';
-import * as V from './views.js';
+import { seed } from './store.js?v=20261203';
+import { usuarioAtual } from './auth.js?v=20261203';
+import * as V from './views.js?v=20261203';
 
 const rotas = [
   [/^\/$/, V.home],
